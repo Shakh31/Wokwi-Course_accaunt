@@ -1,0 +1,49 @@
+#include <Wire.h>
+#include <LiquidCrystal_I2C.h>
+
+// Initialize the LCD display with I2C address 0x27, 16 columns and 2 rows
+LiquidCrystal_I2C lcd(0x27, 16, 2); 
+
+const int ldrPin = A0;  // Analog pin connected to the Light Dependent Resistor (LDR)
+const int ledPin = 3;   // Digital pin connected to the LED (Streetlight)
+
+void setup() {
+  pinMode(ledPin, OUTPUT);  // Set the LED pin as an output
+  
+  
+  lcd.init();
+  lcd.backlight();
+  
+  // Welcome message on startup
+  lcd.setCursor(2, 0);
+  lcd.print("SMART LIGHT");
+  lcd.setCursor(1, 1);
+  lcd.print("SYSTEM READY");
+  delay(2000); // Display welcome message for 2 seconds
+  lcd.clear(); // Clear the screen
+}
+
+void loop() {
+  int ldrValue = analogRead(ldrPin); // Read light level (value ranges from 0 to 1023)
+  
+  // Display the current light intensity on the 1st row
+  lcd.setCursor(0, 0);
+  lcd.print("Light Lvl: ");
+  lcd.print(ldrValue);
+  lcd.print("   "); // Clear remaining old digits
+
+  // Control the streetlight logic on the 2nd row
+  lcd.setCursor(0, 1);
+  
+  // Threshold logic: lower value means darker environment
+  if (ldrValue < 400) { 
+    digitalWrite(ledPin, HIGH); // Turn ON the streetlight
+    lcd.print("Light: ON     ");
+  } 
+  else { 
+    digitalWrite(ledPin, LOW);  // Turn OFF the streetlight
+    lcd.print("Light: OFF    ");
+  }
+  
+  delay(300); // Small delay to prevent screen flickering
+}
